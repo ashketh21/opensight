@@ -1,0 +1,197 @@
+{
+  "type": "FeatureCollection",
+  "name": "OpenSight Global Strategic Infrastructure & Maritime Chokepoints",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_SUEZ",
+        "name": "Suez Canal",
+        "type": "Maritime Chokepoint",
+        "region": "MIDDLE_EAST",
+        "strategic_relevance": "Connects the Mediterranean and Red Sea; carries ~12% of global seaborne trade."
+      },
+      "geometry": { "type": "Point", "coordinates": [32.35, 30.45] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_BAB",
+        "name": "Bab el-Mandeb Strait",
+        "type": "Maritime Chokepoint",
+        "region": "MIDDLE_EAST",
+        "strategic_relevance": "Southern gateway to the Red Sea and major Europe–Asia subsea fiber corridor."
+      },
+      "geometry": { "type": "Point", "coordinates": [43.3, 12.6] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_HORMUZ",
+        "name": "Strait of Hormuz",
+        "type": "Maritime Chokepoint",
+        "region": "MIDDLE_EAST",
+        "strategic_relevance": "Primary Persian Gulf energy export chokepoint (~20% of global petroleum liquids)."
+      },
+      "geometry": { "type": "Point", "coordinates": [56.25, 26.56] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_MALACCA",
+        "name": "Strait of Malacca",
+        "type": "Maritime Chokepoint",
+        "region": "ASIA_PACIFIC",
+        "strategic_relevance": "Busiest shipping lane connecting the Indian Ocean and South China Sea."
+      },
+      "geometry": { "type": "Point", "coordinates": [101.2, 2.5] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_TAIWAN",
+        "name": "Taiwan Strait",
+        "type": "Maritime Chokepoint",
+        "region": "ASIA_PACIFIC",
+        "strategic_relevance": "Critical Indo-Pacific commercial shipping lane and global semiconductor supply corridor."
+      },
+      "geometry": { "type": "Point", "coordinates": [119.5, 24.5] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_PANAMA",
+        "name": "Panama Canal",
+        "type": "Maritime Chokepoint",
+        "region": "SOUTH_AMERICA",
+        "strategic_relevance": "Primary Atlantic–Pacific maritime artery handling ~5% of global maritime trade."
+      },
+      "geometry": { "type": "Point", "coordinates": [-79.68, 9.08] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_BOSPORUS",
+        "name": "Bosporus Strait",
+        "type": "Maritime Chokepoint",
+        "region": "EUROPE",
+        "strategic_relevance": "Sole maritime outlet for Black Sea grain, energy, and commercial traffic."
+      },
+      "geometry": { "type": "Point", "coordinates": [29.08, 41.12] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_GIBRALTAR",
+        "name": "Strait of Gibraltar",
+        "type": "Maritime Chokepoint",
+        "region": "EUROPE",
+        "strategic_relevance": "Atlantic–Mediterranean maritime gateway and dense subsea telecom landing zone."
+      },
+      "geometry": { "type": "Point", "coordinates": [-5.35, 36.14] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_GIUK",
+        "name": "GIUK Gap",
+        "type": "Maritime Chokepoint",
+        "region": "ARCTIC_POLAR",
+        "strategic_relevance": "North Atlantic strategic corridor between Greenland, Iceland, and the UK."
+      },
+      "geometry": { "type": "Point", "coordinates": [-25.0, 64.0] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CP_NWP",
+        "name": "Northwest Passage (Lancaster Sound)",
+        "type": "Maritime Chokepoint",
+        "region": "ARCTIC_POLAR",
+        "strategic_relevance": "Emerging High North polar transit corridor."
+      },
+      "geometry": { "type": "Point", "coordinates": [-80.5, 74.2] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CABLE_TRANSATLANTIC",
+        "name": "Trans-Atlantic Fiber Corridor (MAREA / Grace Hopper)",
+        "type": "Subsea Fiber Corridor",
+        "region": "GLOBAL",
+        "strategic_relevance": "High-capacity intercontinental internet backbone linking North America and Europe."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-74.0, 40.7],
+          [-52.0, 44.5],
+          [-30.0, 47.0],
+          [-5.5, 50.1]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CABLE_EURASIA_REDSEA",
+        "name": "Europe–Asia Subsea Corridor (SEA-ME-WE)",
+        "type": "Subsea Fiber Corridor",
+        "region": "MIDDLE_EAST",
+        "strategic_relevance": "Carries >90% of Europe–Asia data traffic through the Mediterranean, Suez, Red Sea, and Indian Ocean."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [5.4, 43.3],
+          [18.0, 35.5],
+          [32.35, 30.45],
+          [38.5, 20.2],
+          [43.3, 12.6],
+          [58.0, 15.0],
+          [72.8, 19.0],
+          [103.8, 1.3]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CABLE_TRANSPACIFIC",
+        "name": "Trans-Pacific Fiber Corridor (FASTER / Jupiter)",
+        "type": "Subsea Fiber Corridor",
+        "region": "ASIA_PACIFIC",
+        "strategic_relevance": "Primary optical backbone linking East Asia, Japan, and the US West Coast."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [139.7, 35.6],
+          [165.0, 38.0],
+          [-157.8, 21.3],
+          [-122.4, 37.8]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CABLE_BALTIC_NORDIC",
+        "name": "Baltic & Svalbard Subsea Cable Corridor",
+        "type": "Subsea Fiber Corridor",
+        "region": "EUROPE",
+        "strategic_relevance": "Critical Northern European subsea telecom & energy interconnectors."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [24.9, 60.1],
+          [18.0, 58.0],
+          [11.0, 57.5],
+          [15.0, 74.0],
+          [15.6, 78.2]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenSight — Global Open-Source Intelligence Browser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="tactical-body">
+  <!-- Top Global OSINT Browser Header -->
+  <header class="c2-header">
+    <div class="header-left">
+      <div class="radar-logo-wrap">
+        <div class="radar-sweep-ring"></div>
+        <div class="radar-core-blip"></div>
+      </div>
+      <div class="brand-titles">
+        <div class="brand-row">
+          <h1 class="system-title">OPENSIGHT</h1>
+          <span class="system-tag">OSINT BROWSER</span>
+        </div>
+        <p class="system-sub">Worldwide Open-Source Intelligence &amp; AI Analysis</p>
+      </div>
+    </div>
+
+    <!-- Center Telemetry & AI Provider Status -->
+    <div class="header-telemetry">
+      <div class="telemetry-badge">
+        <span class="pulse-dot green" id="feed-dot"></span>
+        <span>FEED:</span> <strong id="feed-source-label">LIVE WEB</strong>
+      </div>
+      <button id="btn-ai-settings" class="telemetry-badge ai-pill-btn" title="Configure Local Ollama or Cloud AI API Key">
+        <span class="pulse-dot cyan" id="ai-status-dot"></span>
+        <span>AI:</span> <strong id="ai-provider-label">OLLAMA • MISTRAL</strong>
+      </button>
+      <div class="zulu-clock-box">
+        <span class="zulu-label">UTC</span>
+        <span id="zulu-clock" class="zulu-digits">00:00:00Z</span>
+      </div>
+    </div>
+
+    <!-- Header Controls -->
+    <div class="header-actions">
+      <div class="mode-toggle-group" title="Switch between real-time global feeds and curated offline demo">
+        <label class="toggle-switch">
+          <input type="checkbox" id="mode-checkbox" checked>
+          <span class="slider round"></span>
+        </label>
+        <span id="mode-label" class="mode-text" style="color:#00ff88;">LIVE</span>
+      </div>
+      <button id="btn-export-intsum" class="btn-tactical glow-blue" title="Export OSINT Intelligence Digest">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        DIGEST
+      </button>
+      <button id="btn-refresh" class="btn-tactical" title="Bypass cache and refresh live feeds">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        REFRESH
+      </button>
+    </div>
+  </header>
+
+  <!-- Global Search Omnibox & Intelligence Filter Bar -->
+  <nav class="omnibox-toolbar">
+    <form id="osint-search-form" class="omnibox-form">
+      <div class="omnibox-input-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input
+          type="text"
+          id="omnibox-input"
+          class="omnibox-input"
+          placeholder="Search worldwide OSINT (e.g., Red Sea shipping, ransomware, Taiwan Strait, Panama Canal)..."
+          autocomplete="off"
+        />
+        <button type="button" id="btn-clear-search" class="btn-clear-input hidden" title="Clear search">&times;</button>
+      </div>
+      <select id="timeframe-select" class="tactical-select" title="Lookback timeframe">
+        <option value="24">24 Hours</option>
+        <option value="72" selected>72 Hours</option>
+        <option value="168">7 Days</option>
+      </select>
+      <select id="region-select" class="tactical-select" title="Filter & jump to global region">
+        <option value="GLOBAL">Global (Worldwide)</option>
+        <option value="NORTH_AMERICA">North America</option>
+        <option value="SOUTH_AMERICA">Latin America</option>
+        <option value="EUROPE">Europe &amp; Black Sea</option>
+        <option value="MIDDLE_EAST">Middle East &amp; Red Sea</option>
+        <option value="AFRICA">Africa</option>
+        <option value="ASIA_PACIFIC">Indo-Pacific &amp; Asia</option>
+        <option value="ARCTIC_POLAR">Arctic &amp; Polar</option>
+      </select>
+      <button type="submit" class="btn-tactical glow-blue">SEARCH</button>
+    </form>
+
+    <!-- Domain Quick-Pivot Chips + Telemetry Summary -->
+    <div class="omnibox-secondary-row">
+      <div class="domain-chips" id="domain-chips">
+        <button type="button" class="domain-chip active" data-domain="ALL">All Domains</button>
+        <button type="button" class="domain-chip" data-domain="GEOPOLITICS">Geopolitics</button>
+        <button type="button" class="domain-chip" data-domain="MARITIME">Maritime &amp; Trade</button>
+        <button type="button" class="domain-chip" data-domain="CYBER">Cyber &amp; Digital</button>
+        <button type="button" class="domain-chip" data-domain="INFRASTRUCTURE">Energy &amp; Infra</button>
+        <button type="button" class="domain-chip" data-domain="CONFLICT">Conflict &amp; Security</button>
+        <button type="button" class="domain-chip" data-domain="DISASTER">Disasters</button>
+        <label class="domain-chip active" id="strict-osint-label" style="display:inline-flex; align-items:center; gap:5px; margin-left:6px;" title="Filter out sports, entertainment, and lifestyle noise">
+          <input type="checkbox" id="strict-osint-checkbox" checked style="accent-color:#00f0ff; cursor:pointer;" />
+          <span>Strict OSINT</span>
+        </label>
+      </div>
+
+      <div class="metrics-summary">
+        <div class="metric-chip">SOURCES: <strong id="chip-total-events">0</strong></div>
+        <div class="metric-chip">CLUSTERS: <strong id="chip-clusters">0</strong></div>
+        <div class="metric-chip tier-critical">CRITICAL: <strong id="chip-critical">0</strong></div>
+        <div class="metric-chip uncertainty">AVG UNCERTAINTY: <strong id="chip-uncertainty">0.00</strong></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace: World Map + Intelligence Feed Sidebar -->
+  <main class="c4isr-workspace">
+    <section class="map-container-wrap">
+      <div id="tactical-map" class="map-view"></div>
+
+      <!-- Map Layer Controls -->
+      <div class="map-hud-overlay">
+        <div class="hud-box">
+          <div class="hud-title">GLOBAL LAYERS</div>
+          <label class="hud-check"><input type="checkbox" id="layer-cables" checked> Subsea Fiber Corridors</label>
+          <label class="hud-check"><input type="checkbox" id="layer-chokepoints" checked> Maritime Chokepoints</label>
+          <div class="hud-hint">Click anywhere on the map to investigate that location</div>
+        </div>
+      </div>
+
+      <!-- Top-Right Map Quick Controls (My Location + Focus Map) -->
+      <div class="map-top-right-controls">
+        <button id="btn-my-location" class="btn-map-control" title="Center map on your current location">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+          <span>MY LOCATION</span>
+        </button>
+        <button id="btn-toggle-sidebar" class="btn-map-control" title="Hide feed panel to focus on the world map">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span id="toggle-sidebar-label">FOCUS MAP</span>
+        </button>
+      </div>
+
+      <!-- Severity Legend -->
+      <div class="map-legend">
+        <div class="legend-item"><span class="legend-dot red"></span> CRITICAL</div>
+        <div class="legend-item"><span class="legend-dot amber"></span> ELEVATED</div>
+        <div class="legend-item"><span class="legend-dot cyan"></span> GUARDED</div>
+        <div class="legend-item"><span class="legend-dot green"></span> BASELINE</div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Live Feed & Pinned Investigation Leads -->
+    <aside id="clusters-sidebar" class="clusters-sidebar">
+      <div class="sidebar-header sidebar-tabs-header">
+        <div class="sidebar-tabs">
+          <button id="tab-live-feed" class="sidebar-tab active">LIVE FEED <span id="cluster-count-badge" class="tab-count">0</span></button>
+          <button id="tab-pinned-leads" class="sidebar-tab">PINNED LEADS <span id="pinned-count-badge" class="tab-count">0</span></button>
+        </div>
+      </div>
+
+      <div id="clusters-feed-list" class="clusters-scroll-feed">
+        <div class="loading-state">
+          <div class="loading-spinner"></div>
+          <p>Gathering Worldwide Open-Source Intelligence...</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Slide-out Intelligence Dossier Drawer -->
+  <div id="inspector-overlay" class="drawer-overlay hidden"></div>
+  <aside id="threat-inspector" class="inspector-drawer hidden">
+    <div class="drawer-header">
+      <div class="drawer-header-left">
+        <span id="drawer-badge" class="tactical-badge tier-critical">ELEVATED</span>
+        <span id="drawer-domain-badge" class="domain-pill">MARITIME</span>
+        <span id="drawer-cluster-id" class="drawer-cluster-code">INTEL_001</span>
+      </div>
+      <div class="drawer-header-right">
+        <button id="btn-drawer-pin" class="btn-pin-sm" title="Pin to Investigation Leads">PIN</button>
+        <button id="btn-close-drawer" class="btn-close" title="Close Dossier">&times;</button>
+      </div>
+    </div>
+
+    <div class="drawer-scroll-body">
+      <h3 id="drawer-title" class="drawer-headline">Intelligence Cluster Title</h3>
+      <div class="drawer-meta-row">
+        <span>Location: <strong id="drawer-sector">Global</strong></span>
+        <span>Coords: <strong id="drawer-coords">0.00, 0.00</strong></span>
+      </div>
+
+      <!-- Signal Severity & Corroboration Gauge -->
+      <div class="gauge-section card-box">
+        <div class="gauge-header">
+          <span class="box-title">SEVERITY &amp; SOURCE CORROBORATION</span>
+          <span id="drawer-confidence-badge" class="confidence-badge">HIGH CONFIDENCE</span>
+        </div>
+        <div class="score-display-row">
+          <div class="threat-score-large">
+            <span id="drawer-threat-score" class="score-number">0.0</span>
+            <span class="score-max">/100</span>
+          </div>
+          <div class="threat-score-breakdown">
+            <div class="meter-bar-track">
+              <div id="drawer-threat-meter" class="meter-bar-fill cyan" style="width: 50%"></div>
+            </div>
+            <div class="meter-sub-metrics">
+              <span>Epistemic Uncertainty: <strong id="drawer-uncertainty">0.00</strong></span>
+              <span>Independent Outlets: <strong id="drawer-domains-count">1 Domain</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Brief + Explicit Enhance with AI Button -->
+      <div class="bluf-section card-box">
+        <div class="gauge-header">
+          <span class="box-title">EXECUTIVE BRIEF (BLUF)</span>
+          <button id="btn-enhance-ai" class="btn-ai-action" title="Synthesize deeper brief & entities using your configured AI model">
+            &#10024; ENHANCE WITH AI
+          </button>
+        </div>
+        <div id="drawer-ai-badge" class="ai-source-tag">Deterministic Summary (Instant • 0 Tokens)</div>
+        <p id="drawer-bluf" class="bluf-text">Loading brief...</p>
+        <div class="impact-alert-box">
+          <span class="impact-label">KEY IMPLICATIONS &amp; AFFECTED AREA:</span>
+          <p id="drawer-impact" class="impact-text">Loading implications...</p>
+        </div>
+        <div class="ccir-box" id="drawer-ccir">Loading verification guidance...</div>
+      </div>
+
+      <!-- Interactive Ask AI Analyst Box -->
+      <div class="ai-qa-section card-box">
+        <div class="box-title">ASK AI ANALYST (GROUNDED IN SOURCES)</div>
+        <form id="ai-qa-form" class="qa-form">
+          <input
+            type="text"
+            id="ai-qa-input"
+            class="qa-input"
+            placeholder="Ask a follow-up (e.g., What are the supply chain impacts?)"
+            autocomplete="off"
+          />
+          <button type="submit" id="btn-ask-ai" class="btn-tactical glow-blue">ASK</button>
+        </form>
+        <div id="ai-qa-response" class="qa-response hidden"></div>
+      </div>
+
+      <!-- Situation Escalation Distribution -->
+      <div class="escalation-section card-box">
+        <div class="box-title">SITUATION ESCALATION CLASSIFICATION</div>
+        <div class="adversary-info-row">
+          <div>Sector Focus: <strong id="drawer-adversary" class="text-amber">Global</strong></div>
+          <div>Trajectory: <strong id="drawer-trajectory" class="text-red">STABLE</strong></div>
+        </div>
+        <div class="state-probabilities-box">
+          <div class="state-bar-row">
+            <span class="state-name">S0 Baseline:</span>
+            <div class="prog-track"><div id="prob-bar-s0" class="prog-fill green" style="width: 10%"></div></div>
+            <span id="prob-val-s0" class="prob-num">10%</span>
+          </div>
+          <div class="state-bar-row">
+            <span class="state-name">S1 Emerging:</span>
+            <div class="prog-track"><div id="prob-bar-s1" class="prog-fill cyan" style="width: 20%"></div></div>
+            <span id="prob-val-s1" class="prob-num">20%</span>
+          </div>
+          <div class="state-bar-row">
+            <span class="state-name">S2 Disruption:</span>
+            <div class="prog-track"><div id="prob-bar-s2" class="prog-fill amber" style="width: 40%"></div></div>
+            <span id="prob-val-s2" class="prob-num">40%</span>
+          </div>
+          <div class="state-bar-row">
+            <span class="state-name">S3 Critical:</span>
+            <div class="prog-track"><div id="prob-bar-s3" class="prog-fill red" style="width: 30%"></div></div>
+            <span id="prob-val-s3" class="prob-num">30%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explainable AI (XAI) Breakdown -->
+      <div class="xai-section card-box">
+        <div class="box-title">WHY THIS FLAGGED (EXPLAINABLE AI)</div>
+        <p class="xai-sub">Feature contributions driving this cluster's severity score:</p>
+        <div id="drawer-xai-bars" class="xai-bars-list"></div>
+        <div class="counterfactual-box">
+          <span class="cf-label">COUNTERFACTUAL INSIGHT:</span>
+          <p id="drawer-counterfactual" class="cf-text">Calculating counterfactual...</p>
+        </div>
+      </div>
+
+      <!-- Correlated Global Infrastructure -->
+      <div class="contacts-section card-box">
+        <div class="box-title">NEARBY STRATEGIC INFRASTRUCTURE</div>
+        <div id="drawer-contacts-list" class="contacts-list"></div>
+      </div>
+
+      <!-- Source Provenance Links -->
+      <div class="sources-section card-box">
+        <div class="box-title">SOURCE PROVENANCE &amp; ORIGINAL REPORTS</div>
+        <ul id="drawer-sources-list" class="sources-list"></ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- AI Provider Settings Modal (Local Ollama or Cloud API Key) -->
+  <div id="ai-settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div class="modal-header-titles">
+          <h3 class="modal-title">AI ANALYST PROVIDER SETTINGS</h3>
+          <span class="modal-sub">Use local air-gapped Ollama or bring your own OpenAI / Gemini / Claude API key</span>
+        </div>
+        <button id="btn-close-ai-settings" class="btn-close">&times;</button>
+      </div>
+
+      <div class="modal-body settings-form-body">
+        <div class="form-group">
+          <label class="form-label" for="ai-provider-select">AI Provider</label>
+          <select id="ai-provider-select" class="tactical-select full-width">
+            <option value="ollama">Local Ollama (Air-Gapped / Self-Hosted)</option>
+            <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+            <option value="gemini">Google Gemini (2.5 Flash / Pro)</option>
+            <option value="claude">Anthropic Claude (3.5 Haiku / Sonnet)</option>
+            <option value="openai_compatible">OpenAI-Compatible (OpenRouter / Groq / Custom)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ai-model-input">Model Name</label>
+          <input type="text" id="ai-model-input" class="form-input" placeholder="e.g., mistral, gpt-4o-mini, gemini-2.5-flash" />
+          <div id="ollama-models-hint" class="form-hint"></div>
+        </div>
+
+        <div class="form-group" id="ai-baseurl-group">
+          <label class="form-label" for="ai-baseurl-input">Endpoint Base URL</label>
+          <input type="text" id="ai-baseurl-input" class="form-input" placeholder="http://localhost:11434" />
+        </div>
+
+        <div class="form-group hidden" id="ai-apikey-group">
+          <label class="form-label" for="ai-apikey-input">API Key (Stored Only in Your Browser)</label>
+          <input type="password" id="ai-apikey-input" class="form-input" placeholder="sk-... / AIza... / sk-ant-..." autocomplete="off" />
+          <label class="session-erase-check">
+            <input type="checkbox" id="ai-erase-on-close" checked />
+            <span>Erase API key from browser session memory when this session closes</span>
+          </label>
+          <div class="form-hint">Keys are sent per-request via headers and are never stored on the server.</div>
+        </div>
+
+        <div id="ai-test-result" class="ai-test-banner hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-clear-ai-key" class="btn-tactical" type="button">CLEAR KEY</button>
+        <button id="btn-test-ai" class="btn-tactical" type="button">TEST CONNECTION</button>
+        <button id="btn-save-ai" class="btn-tactical glow-blue" type="button">SAVE SETTINGS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OSINT Intelligence Digest Export Modal -->
+  <div id="intsum-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-header-titles">
+          <h3 class="modal-title">OPENSIGHT INTELLIGENCE DIGEST</h3>
+          <span class="modal-sub">Markdown report compiled from active search or pinned leads</span>
+        </div>
+        <button id="btn-close-intsum" class="btn-close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="digest-scope-row">
+          <button id="btn-digest-top" class="domain-chip active" type="button">Top 5 Active Results</button>
+          <button id="btn-digest-pinned" class="domain-chip" type="button">Pinned Leads Only</button>
+        </div>
+        <pre id="intsum-pre" class="intsum-code-block">Compiling Intelligence Digest...</pre>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-copy-intsum" class="btn-tactical glow-blue">COPY MARKDOWN</button>
+        <button id="btn-download-intsum" class="btn-tactical">DOWNLOAD (.MD)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

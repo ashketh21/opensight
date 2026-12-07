@@ -1,0 +1,30 @@
+services:
+  opensight:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: opensight-browser
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - API_HOST=0.0.0.0
+      - PORT=8000
+      - OFFLINE_DEMO_MODE=False
+      - CACHE_TTL_SECONDS=600
+      - LLM_PROVIDER=ollama
+      - OLLAMA_BASE_URL=http://opensight-ollama:11434
+      - OLLAMA_MODEL=mistral
+    restart: unless-stopped
+
+  opensight-ollama:
+    image: ollama/ollama:latest
+    container_name: opensight-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_models:

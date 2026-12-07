@@ -1,0 +1,1 @@
+"""OpenSight automated test suite."""
