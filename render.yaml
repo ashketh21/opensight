@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: opensight
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: OFFLINE_DEMO_MODE
+        value: "False"
+      - key: CACHE_TTL_SECONDS
+        value: "600"
